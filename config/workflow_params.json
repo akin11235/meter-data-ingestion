@@ -1,0 +1,16 @@
+{
+  "daily_ingestion": {
+    "schedule": {
+      "cron": "0 0 1 * * ?",
+      "timezone": "America/New_York"
+    },
+    "sla": {
+      "completion_time": "02:00"
+    },
+    "processing": {
+      "late_window_days": 2
+    },
+    "timeout_seconds": 3600,
+    "max_retries": 2
+  }
+}

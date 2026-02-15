@@ -1,0 +1,116 @@
+{
+  "name": "metergy_late_data_replay",
+  "email_notifications": {
+    "on_failure": ["data-engineering@company.com"],
+    "on_success": ["data-engineering@company.com"]
+  },
+  "timeout_seconds": 1800,
+  "max_concurrent_runs": 1,
+  "tasks": [
+    {
+      "task_key": "setup_environment",
+      "description": "Initialize environment",
+      "notebook_task": {
+        "notebook_path": "/Repos/<your-username>/metergy-case-study/notebooks/00_setup/00_environment_setup",
+        "source": "WORKSPACE"
+      },
+      "job_cluster_key": "replay_cluster",
+      "timeout_seconds": 300,
+      "max_retries": 0
+    },
+    {
+      "task_key": "detect_late_data",
+      "description": "Identify newly arrived files",
+      "depends_on": [
+        {
+          "task_key": "setup_environment"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "/Repos/<your-username>/metergy-case-study/notebooks/07_replay/07a_detect_late_data",
+        "source": "WORKSPACE"
+      },
+      "job_cluster_key": "replay_cluster",
+      "timeout_seconds": 300,
+      "max_retries": 1
+    },
+    {
+      "task_key": "merge_to_silver",
+      "description": "MERGE late intervals and registers",
+      "depends_on": [
+        {
+          "task_key": "detect_late_data"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "/Repos/<your-username>/metergy-case-study/notebooks/07_replay/07b_merge_to_silver",
+        "source": "WORKSPACE"
+      },
+      "job_cluster_key": "replay_cluster",
+      "timeout_seconds": 600,
+      "max_retries": 2
+    },
+    {
+      "task_key": "identify_impacted_partitions",
+      "description": "Find Gold partitions to recompute",
+      "depends_on": [
+        {
+          "task_key": "merge_to_silver"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "/Repos/<your-username>/metergy-case-study/notebooks/07_replay/07c_identify_impacted_partitions",
+        "source": "WORKSPACE"
+      },
+      "job_cluster_key": "replay_cluster",
+      "timeout_seconds": 300,
+      "max_retries": 1
+    },
+    {
+      "task_key": "recompute_gold",
+      "description": "Selective Gold recomputation",
+      "depends_on": [
+        {
+          "task_key": "identify_impacted_partitions"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "/Repos/<your-username>/metergy-case-study/notebooks/07_replay/07d_recompute_gold",
+        "source": "WORKSPACE"
+      },
+      "job_cluster_key": "replay_cluster",
+      "timeout_seconds": 600,
+      "max_retries": 2
+    },
+    {
+      "task_key": "dq_escalation",
+      "description": "Check correction frequency escalation",
+      "depends_on": [
+        {
+          "task_key": "recompute_gold"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "/Repos/<your-username>/metergy-case-study/notebooks/06_monitoring/06a_dq_escalation",
+        "source": "WORKSPACE"
+      },
+      "job_cluster_key": "replay_cluster",
+      "timeout_seconds": 300,
+      "max_retries": 0
+    }
+  ],
+  "job_clusters": [
+    {
+      "job_cluster_key": "replay_cluster",
+      "new_cluster": {
+        "spark_version": "13.3.x-scala2.12",
+        "node_type_id": "i3.xlarge",
+        "num_workers": 2,
+        "spark_conf": {
+          "spark.databricks.delta.optimizeWrite.enabled": "true"
+        }
+      }
+    }
+  ],
+  "format": "MULTI_TASK"
+}

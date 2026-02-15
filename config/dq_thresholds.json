@@ -1,0 +1,38 @@
+{
+  "interval_completeness": {
+    "expected_daily_count": 96,
+    "min_acceptable": 92,
+    "severity_thresholds": {
+      "critical": 85,
+      "warning": 92,
+      "info": 95
+    }
+  },
+  "zero_values": {
+    "threshold_kw": 0.01,
+    "extended_run_count": 3,
+    "severity": "INFO"
+  },
+  "negative_values": {
+    "threshold": 0.0,
+    "severity": "CRITICAL"
+  },
+  "correction_frequency": {
+    "window_days": 7,
+    "thresholds": {
+      "critical": 5,
+      "warning": 2,
+      "info": 1
+    }
+  },
+  "reconciliation": {
+    "tolerance_kwh": 0.01,
+    "register_priority": true,
+    "mismatch_severity": "WARNING"
+  },
+  "missing_files": {
+    "severity": "CRITICAL",
+    "max_gap_days": 2,
+    "alert_ops": true
+  }
+}
